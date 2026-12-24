@@ -1,4 +1,4 @@
-//! "Gizli içerik" işaretini doğrudan X11'den okur.
+//! Panonun kaynağını doğrudan X11'den sorar: içerik gizli mi, sahibi GNOME mu?
 //!
 //! GDK, adında `/` bulunmayan pano türlerini listelemez. Parola
 //! yöneticilerinin kullandığı `x-kde-passwordManagerHint` bunlardan biridir.
@@ -13,18 +13,30 @@ use x11rb::{COPY_DEPTH_FROM_PARENT, COPY_FROM_PARENT, CURRENT_TIME, NONE};
 
 const BEKLEME: Duration = Duration::from_secs(1);
 
-type Sonuc<T> = Result<T, Box<dyn Error + Send + Sync>>;
+pub type Sonuc<T> = Result<T, Box<dyn Error + Send + Sync>>;
 
-/// Seçimin sahibi içeriği gizli diye işaretlemiş mi? Yanıtı beklerken durur,
-/// ana iş parçacığında çağrılmamalıdır.
-pub fn gizli_mi(secim: &str) -> Sonuc<bool> {
+#[derive(Debug, Clone, Copy)]
+pub struct Kaynak {
+    /// Sahibi içeriği gizli diye işaretlemiş.
+    pub gizli: bool,
+    /// Sahibi GNOME'un pencere yöneticisi: ya kapanan bir programın içeriğini
+    /// devralmıştır ya da kendi içeriğidir (ekran görüntüsü).
+    pub gnome: bool,
+}
+
+/// Seçimin kaynağını sorar. Yanıtı beklerken durur, ana iş parçacığında
+/// çağrılmamalıdır.
+pub fn kaynak(secim: &str) -> Sonuc<Kaynak> {
     let (b, ekran) = x11rb::connect(None)?;
-    let secim = b.intern_atom(false, secim.as_bytes())?.reply()?.atom;
-    let hedefler = b.intern_atom(false, b"TARGETS")?.reply()?.atom;
-    let isaret = b
-        .intern_atom(false, GIZLI_ISARETI.as_bytes())?
-        .reply()?
-        .atom;
+    let atom = |ad: &str| -> Sonuc<u32> { Ok(b.intern_atom(false, ad.as_bytes())?.reply()?.atom) };
+    let secim = atom(secim)?;
+    let hedefler = atom("TARGETS")?;
+    let isaret = atom(GIZLI_ISARETI)?;
+    let yonetici = atom(&format!("WM_S{ekran}"))?;
+
+    let sahip = b.get_selection_owner(secim)?.reply()?.owner;
+    let yonetici = b.get_selection_owner(yonetici)?.reply()?.owner;
+    let gnome = ayni_istemci(sahip, yonetici, b.setup().resource_id_mask);
 
     let pencere = pencere_ac(&b, ekran)?;
     b.convert_selection(pencere, secim, hedefler, hedefler, CURRENT_TIME)?;
@@ -33,7 +45,12 @@ pub fn gizli_mi(secim: &str) -> Sonuc<bool> {
     let son = Instant::now() + BEKLEME;
     loop {
         match b.poll_for_event()? {
-            Some(Event::SelectionNotify(o)) if o.property == NONE => return Ok(false),
+            Some(Event::SelectionNotify(o)) if o.property == NONE => {
+                return Ok(Kaynak {
+                    gizli: false,
+                    gnome,
+                });
+            }
             Some(Event::SelectionNotify(_)) => break,
             Some(_) => {}
             None if Instant::now() > son => return Err("pano sahibi yanıt vermedi".into()),
@@ -43,9 +60,15 @@ pub fn gizli_mi(secim: &str) -> Sonuc<bool> {
     let yanit = b
         .get_property(false, pencere, hedefler, AtomEnum::ANY, 0, 4096)?
         .reply()?;
-    Ok(yanit
+    let gizli = yanit
         .value32()
-        .is_some_and(|mut turler| turler.any(|t| t == isaret)))
+        .is_some_and(|mut turler| turler.any(|t| t == isaret));
+    Ok(Kaynak { gizli, gnome })
+}
+
+/// X11, bir istemcinin bütün pencerelerine aynı kimlik önekini verir.
+fn ayni_istemci(a: u32, b: u32, maske: u32) -> bool {
+    a != NONE && b != NONE && a & !maske == b & !maske
 }
 
 fn pencere_ac(b: &impl Connection, ekran: usize) -> Sonuc<u32> {
@@ -123,17 +146,28 @@ mod testler {
             "PANO_TEST_GIZLI",
             &["UTF8_STRING", "x-kde-passwordManagerHint"],
         );
-        assert!(gizli_mi("PANO_TEST_GIZLI").unwrap());
+        let k = kaynak("PANO_TEST_GIZLI").unwrap();
+        assert!(k.gizli && !k.gnome);
     }
 
     #[test]
     fn isaretsiz_icerik_gizli_degil() {
         sahip("PANO_TEST_ACIK", &["UTF8_STRING", "text/plain"]);
-        assert!(!gizli_mi("PANO_TEST_ACIK").unwrap());
+        let k = kaynak("PANO_TEST_ACIK").unwrap();
+        assert!(!k.gizli && !k.gnome);
     }
 
     #[test]
     fn sahipsiz_secim_gizli_degil() {
-        assert!(!gizli_mi("PANO_TEST_SAHIPSIZ").unwrap());
+        let k = kaynak("PANO_TEST_SAHIPSIZ").unwrap();
+        assert!(!k.gizli && !k.gnome);
+    }
+
+    #[test]
+    fn ayni_istemcinin_pencereleri() {
+        let maske = 0x1f_ffff;
+        assert!(ayni_istemci(0x40_0004, 0x40_0001, maske));
+        assert!(!ayni_istemci(0x420_0002, 0x40_0001, maske));
+        assert!(!ayni_istemci(NONE, NONE, maske));
     }
 }

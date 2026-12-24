@@ -82,17 +82,22 @@ pub fn onizleme(metin: &str) -> String {
 
 /// Aramada karşılaştırılan biçim. Bütün i harfleri birleşir, böylece
 /// hem Türkçe ("IŞIK"/"ışık") hem İngilizce ("ISSUE"/"issue") eşleşir.
+/// Boşluklar önizlemedeki gibi teke iner: kullanıcı gördüğünü arar.
 pub fn arama_bicimi(metin: &str) -> String {
-    metin
-        .chars()
-        .flat_map(|harf| {
+    let mut sonuc = String::with_capacity(metin.len());
+    for sozcuk in metin.split_whitespace() {
+        if !sonuc.is_empty() {
+            sonuc.push(' ');
+        }
+        sonuc.extend(sozcuk.chars().flat_map(|harf| {
             match harf {
                 'I' | 'İ' | 'ı' => 'i',
                 diger => diger,
             }
             .to_lowercase()
-        })
-        .collect()
+        }));
+    }
+    sonuc
 }
 
 /// SHA-256 özeti, küçük harf onaltılık.
@@ -148,6 +153,11 @@ mod testler {
         assert_eq!(arama_bicimi("IŞIK"), arama_bicimi("ışık"));
         assert_eq!(arama_bicimi("İSTANBUL"), arama_bicimi("istanbul"));
         assert_eq!(arama_bicimi("ISSUE"), arama_bicimi("issue"));
+        // Önizlemede tek satır görünen metin öyle de aranabilir.
+        assert_eq!(
+            arama_bicimi("Toplantı\n\t notu"),
+            arama_bicimi("toplantı notu")
+        );
     }
 
     #[test]

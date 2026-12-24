@@ -130,7 +130,7 @@ impl Depo {
                AND (?2 = '' OR instr(aranan, ?2) > 0)
              ORDER BY sabit DESC, zaman DESC, id DESC",
         )?;
-        let aranan = icerik::arama_bicimi(arama.trim());
+        let aranan = icerik::arama_bicimi(arama);
         let satirlar =
             sorgu.query_map(params![suzgec.map(tur_kodu), aranan], |s| self.oge_oku(s))?;
         Ok(satirlar.collect::<Result<_, _>>()?)

@@ -206,6 +206,14 @@ impl Pencere {
             move |_, satir| p.kopyala(satir.index())
         ));
         for (dugme, (_, tur)) in self.suzgecler.iter().zip(SUZGECLER) {
+            // Odak düğmede kalırsa Enter kopyalamaz, yazmak aramaz.
+            dugme.connect_clicked(clone!(
+                #[weak(rename_to = p)]
+                self,
+                move |_| {
+                    p.arama.grab_focus();
+                }
+            ));
             dugme.connect_toggled(clone!(
                 #[weak(rename_to = p)]
                 self,
@@ -311,6 +319,7 @@ impl Pencere {
             move |_| {
                 p.bekleyen.borrow_mut().iptal(id);
                 p.yenile(true);
+                p.arama.grab_focus();
             }
         ));
         bildirim.connect_dismissed(clone!(
