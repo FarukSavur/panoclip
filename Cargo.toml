@@ -1,0 +1,13 @@
+[package]
+name = "pano"
+version = "0.1.0"
+edition = "2024"
+description = "Zorin OS için pano geçmişi"
+
+[dependencies]
+adw = { package = "libadwaita", version = "0.9.2", features = ["v1_5"] }
+gtk = { package = "gtk4", version = "0.11.5", features = ["v4_14"] }
+
+[profile.release]
+lto = "thin"
+strip = true
