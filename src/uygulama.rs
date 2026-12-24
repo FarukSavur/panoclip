@@ -1,8 +1,9 @@
 use crate::depo::{Depo, DepoHatasi};
 use crate::izleyici;
+use crate::pencere::Pencere;
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -45,16 +46,21 @@ pub fn calistir() -> glib::ExitCode {
     // Pencere yokken de çalışmayı sürdürür. Yalnızca asıl örnekte tutulur,
     // yoksa komutu ileten ikinci süreç hiç kapanmaz.
     let tutucu = RefCell::new(None);
+    let pencere: Rc<OnceCell<Rc<Pencere>>> = Rc::default();
+    let yuva = pencere.clone();
     app.connect_startup(move |app| {
         tutucu.replace(Some(app.hold()));
-        if let Ok(depo) = depo_ac()
+        let depo = depo_ac();
+        let izlenen = depo.as_ref().ok().cloned();
+        // Pencere baştan kurulur ki kısayola basınca beklenmesin.
+        let p = yuva.get_or_init(|| Pencere::yeni(app, depo)).clone();
+        if let Some(depo) = izlenen
             && !wayland_mi()
             && let Some(ekran) = gdk::Display::default()
         {
-            izleyici::baslat(&ekran.clipboard(), depo, |_| {});
+            izleyici::baslat(&ekran.clipboard(), depo, move |id| p.oge_eklendi(id));
         }
     });
-    let pencere: Rc<RefCell<Option<adw::ApplicationWindow>>> = Rc::default();
 
     app.connect_command_line(move |app, satir| {
         let argumanlar: Vec<String> = satir
@@ -65,14 +71,17 @@ pub fn calistir() -> glib::ExitCode {
             .collect();
         match komut_coz(&argumanlar) {
             Ok(Komut::ArkaPlan) => {}
-            Ok(Komut::Kapat) => app.quit(),
+            Ok(Komut::Kapat) => {
+                if let Some(p) = pencere.get() {
+                    p.silmeleri_bitir();
+                }
+                // Önce komutu gönderen sürece yanıt gider, sonra çıkılır.
+                let app = app.clone();
+                glib::idle_add_local_once(move || app.quit());
+            }
             Ok(Komut::AcKapat) => {
-                let mut yuva = pencere.borrow_mut();
-                let p = yuva.get_or_insert_with(|| pencere_kur(app));
-                if p.is_visible() {
-                    p.set_visible(false);
-                } else {
-                    one_getir(p);
+                if let Some(p) = pencere.get() {
+                    p.ac_kapat();
                 }
             }
             Err(_) => return glib::ExitCode::from(2),
@@ -91,18 +100,6 @@ fn depo_ac() -> Result<Rc<Depo>, DepoHatasi> {
 /// GNOME, Wayland'de arka plandaki uygulamaya pano izleme izni vermez.
 pub fn wayland_mi() -> bool {
     gdk::Display::default().is_some_and(|e| e.backend().is_wayland())
-}
-
-fn pencere_kur(app: &adw::Application) -> adw::ApplicationWindow {
-    let arama = gtk::SearchEntry::new();
-    adw::ApplicationWindow::builder()
-        .application(app)
-        .title("Pano")
-        .default_width(480)
-        .default_height(640)
-        .hide_on_close(true)
-        .content(&arama)
-        .build()
 }
 
 #[cfg(test)]
