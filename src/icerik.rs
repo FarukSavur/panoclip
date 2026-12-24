@@ -4,6 +4,8 @@ use sha2::{Digest, Sha256};
 
 pub const AZAMI_METIN: usize = 1_048_576;
 pub const AZAMI_GORUNTU: usize = 52_428_800;
+/// Bazı parola yöneticileri şifreleri bu türle işaretler.
+pub const GIZLI_ISARETI: &str = "x-kde-passwordManagerHint";
 const ONIZLEME_UZUNLUGU: usize = 300;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -42,7 +44,7 @@ pub fn metin_turu(metin: &str) -> Option<Tur> {
 /// Panonun sunduğu türlere göre neyin okunacağına karar verir.
 /// Düz metin görüntüden önce gelir: LibreOffice gibi programlar ikisini de sunar.
 pub fn okuma_plani(mimeler: &[&str]) -> Okuma {
-    if mimeler.contains(&"x-kde-passwordManagerHint") {
+    if mimeler.contains(&GIZLI_ISARETI) {
         return Okuma::Atla;
     }
     let duz_metin = |m: &&str| {

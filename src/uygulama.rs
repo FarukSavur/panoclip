@@ -1,6 +1,9 @@
+use crate::depo::{Depo, DepoHatasi};
+use crate::izleyici;
 use adw::prelude::*;
-use gtk::{gio, glib};
+use gtk::{gdk, gio, glib};
 use std::cell::RefCell;
+use std::path::PathBuf;
 use std::rc::Rc;
 
 pub const UYGULAMA_KIMLIGI: &str = "io.pano.Pano";
@@ -44,6 +47,12 @@ pub fn calistir() -> glib::ExitCode {
     let tutucu = RefCell::new(None);
     app.connect_startup(move |app| {
         tutucu.replace(Some(app.hold()));
+        if let Ok(depo) = depo_ac()
+            && !wayland_mi()
+            && let Some(ekran) = gdk::Display::default()
+        {
+            izleyici::baslat(&ekran.clipboard(), depo, |_| {});
+        }
     });
     let pencere: Rc<RefCell<Option<adw::ApplicationWindow>>> = Rc::default();
 
@@ -71,6 +80,17 @@ pub fn calistir() -> glib::ExitCode {
         glib::ExitCode::SUCCESS
     });
     app.run()
+}
+
+fn depo_ac() -> Result<Rc<Depo>, DepoHatasi> {
+    let klasor = std::env::var_os("PANO_VERI_KLASORU")
+        .map_or_else(|| glib::user_data_dir().join("pano"), PathBuf::from);
+    Depo::ac(&klasor).map(Rc::new)
+}
+
+/// GNOME, Wayland'de arka plandaki uygulamaya pano izleme izni vermez.
+pub fn wayland_mi() -> bool {
+    gdk::Display::default().is_some_and(|e| e.backend().is_wayland())
 }
 
 fn pencere_kur(app: &adw::Application) -> adw::ApplicationWindow {
