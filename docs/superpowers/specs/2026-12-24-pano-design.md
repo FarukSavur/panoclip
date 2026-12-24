@@ -106,7 +106,7 @@ Kayıt duraklatılmışken pencereden eski bir öğe yine kopyalanabilir. Bu, li
 - [Ö] Açılınca arama kutusu odaktadır, süzgeç "Tümü"dür, arama boştur, ilk öğe seçilidir.
 - [Ö] Her iki bölüm de en yeniden eskiye sıralanır. Boş bölüm gizlenir.
 - [Ö] Arama metin ve bağlantı içeriğinde, büyük/küçük harf ayırmadan çalışır. `I/ı` ve `İ/i` Türkçe kurala göre eşleşir. Arama doluyken görüntüler listelenmez.
-- [Ö] Tıklama veya `Enter`: öğe kopyalanır, pencere kapanır. `↑` `↓`: gezinme. `Esc`, kısayola yeniden basma veya başka pencereye geçme: kapatır.
+- [Ö] Tıklama veya `Enter`: öğe kopyalanır, pencere kapanır. `↑` `↓`: gezinme. `Esc`, kısayola yeniden basma veya başka pencereye geçme: kapatır. GNOME'da odak fareyi izliyorsa (`focus-mode` `sloppy`/`mouse`) odak kaybı kapatmaz: pencere imlecin altında açılır ve üstte kalır.
 - [Ö] Sil düğmesi sormadan siler. Birkaç saniye "Geri al" seçeneği görünür. Bu, sabitlenmiş öğeler için de geçerlidir. Pencere kapanırsa silme kesinleşir.
 - [Ö] "Duraklat" kaydı durdurur ve pencerenin üstünde belirgin bir uyarı gösterir. Durum, bilgisayar yeniden başlasa da korunur. Duraklatılmışken kopyalananlar devam edince de kaydedilmez.
 - [Ö] Liste boşken kısa bir açıklama gösterilir.

@@ -1,11 +1,11 @@
 //! Pano penceresi: liste, arama, süzgeç ve öğe işlemleri.
 
 use crate::depo::{Depo, DepoHatasi, Oge};
-use crate::durum::{BekleyenSilmeler, acilmali};
+use crate::durum::{BekleyenSilmeler, acilmali, odak_kaybinda_kapanir};
 use crate::icerik::Tur;
 use crate::izleyici::simdi_ms;
 use crate::satir;
-use crate::uygulama::{one_getir, wayland_mi};
+use crate::uygulama::{odak_kipi, one_getir, wayland_mi};
 use adw::prelude::*;
 use gtk::glib::clone;
 use gtk::{gdk, gio, glib};
@@ -268,7 +268,10 @@ impl Pencere {
             #[weak(rename_to = p)]
             self,
             move |pencere| {
-                if !pencere.is_active() && pencere.is_visible() {
+                if !pencere.is_active()
+                    && pencere.is_visible()
+                    && odak_kaybinda_kapanir(&odak_kipi())
+                {
                     p.odak_kaybi.set(Some(Instant::now()));
                     pencere.set_visible(false);
                 }

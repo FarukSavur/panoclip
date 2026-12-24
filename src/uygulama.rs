@@ -1,6 +1,8 @@
 use crate::depo::{Depo, DepoHatasi};
+use crate::durum::odak_kaybinda_kapanir;
 use crate::izleyici;
 use crate::pencere::Pencere;
+use crate::x11_pencere;
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use std::cell::{OnceCell, RefCell};
@@ -30,6 +32,19 @@ pub fn komut_coz(argumanlar: &[String]) -> Result<Komut, String> {
 /// Pencereyi gösterir ve klavye odağını ister.
 pub fn one_getir(pencere: &adw::ApplicationWindow) {
     pencere.present();
+    if odak_kaybinda_kapanir(&odak_kipi()) {
+        return;
+    }
+    // Odak fareyi izliyor: pencere imlecin altında değilse odağı hemen yitirir
+    // ve yazılanlar başka programa gider.
+    if let Some(yuzey) = pencere.surface().and_downcast::<gdk4_x11::X11Surface>() {
+        let kimlik = yuzey.xid() as u32;
+        gio::spawn_blocking(move || {
+            if let Err(hata) = x11_pencere::imlece_tasi(kimlik) {
+                eprintln!("pano: pencere yerleştirilemedi: {hata}");
+            }
+        });
+    }
 }
 
 pub fn calistir() -> glib::ExitCode {
@@ -95,6 +110,17 @@ fn depo_ac() -> Result<Rc<Depo>, DepoHatasi> {
     let klasor = std::env::var_os("PANO_VERI_KLASORU")
         .map_or_else(|| glib::user_data_dir().join("pano"), PathBuf::from);
     Depo::ac(&klasor).map(Rc::new)
+}
+
+/// GNOME'un odak ayarı: `click`, `sloppy` veya `mouse`.
+pub fn odak_kipi() -> String {
+    const SEMA: &str = "org.gnome.desktop.wm.preferences";
+    gio::SettingsSchemaSource::default()
+        .and_then(|k| k.lookup(SEMA, true))
+        .map_or_else(
+            || "click".to_string(),
+            |_| gio::Settings::new(SEMA).string("focus-mode").to_string(),
+        )
 }
 
 /// GNOME, Wayland'de arka plandaki uygulamaya pano izleme izni vermez.

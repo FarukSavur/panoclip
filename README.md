@@ -24,6 +24,10 @@ bildirim paneli `Super+M` ile açılmaya devam eder.
 | `Enter` veya tıklama | Kopyala ve kapat |
 | `Esc` | Kapat |
 
+Başka bir pencereye geçince de kapanır. GNOME'da odak fareyi izliyorsa
+(`focus-mode` `sloppy` veya `mouse`) imlecin altında açılır ve sen kapatana
+kadar üstte kalır.
+
 - Sabitlenmemiş en yeni 200 öğe tutulur. Sabitlenenler kendiliğinden silinmez.
 - "Duraklat", sen sürdürene kadar kaydı durdurur.
 - 1 MB'tan büyük metin ve 50 MB'tan büyük görüntü kaydedilmez.
