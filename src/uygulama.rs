@@ -65,6 +65,7 @@ pub fn calistir() -> glib::ExitCode {
     let yuva = pencere.clone();
     app.connect_startup(move |app| {
         tutucu.replace(Some(app.hold()));
+        gtk::Window::set_default_icon_name(UYGULAMA_KIMLIGI);
         let depo = depo_ac();
         let izlenen = depo.as_ref().ok().cloned();
         // Pencere baştan kurulur ki kısayola basınca beklenmesin.

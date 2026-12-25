@@ -11,7 +11,7 @@ Gerekenler: Rust ve `sudo apt install libgtk-4-dev libadwaita-1-dev`.
 ./kur.sh
 ```
 
-Oturum açılışında kendiliğinden başlar. `Super+V` bildirim panelinden alınır,
+Oturum açılışında kendiliğinden başlar, uygulama menüsünde de görünür. `Super+V` bildirim panelinden alınır,
 bildirim paneli `Super+M` ile açılmaya devam eder.
 
 ## Kullanım

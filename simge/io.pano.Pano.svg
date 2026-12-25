@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Pano</title>
+  <defs>
+    <linearGradient id="zemin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#35b6f5"/>
+      <stop offset="1" stop-color="#1668d8"/>
+    </linearGradient>
+    <linearGradient id="kart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6f1fb"/>
+    </linearGradient>
+    <radialGradient id="raptiye" cx="0.36" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ffa27a"/>
+      <stop offset="0.5" stop-color="#fb6340"/>
+      <stop offset="1" stop-color="#d93a22"/>
+    </radialGradient>
+  </defs>
+  <!-- Pano: alt kenar kalınlığı ve yüzey -->
+  <rect x="10" y="14" width="108" height="106" rx="26" fill="#0d459c"/>
+  <rect x="10" y="9" width="108" height="106" rx="26" fill="url(#zemin)"/>
+  <!-- Geçmiş: arkada kalan eski kopyalar -->
+  <rect x="40" y="25" width="48" height="40" rx="8" fill="#ffffff" fill-opacity="0.35"/>
+  <rect x="33" y="34" width="62" height="44" rx="9" fill="#ffffff" fill-opacity="0.6"/>
+  <!-- En son kopya -->
+  <rect x="26" y="47" width="76" height="56" rx="11" fill="#0b3f94" fill-opacity="0.35"/>
+  <rect x="26" y="44" width="76" height="56" rx="11" fill="url(#kart)"/>
+  <rect x="38" y="62" width="34" height="8" rx="4" fill="#1a74df"/>
+  <rect x="38" y="78" width="52" height="8" rx="4" fill="#a9c9ec"/>
+  <!-- Sabitleme raptiyesi -->
+  <ellipse cx="95" cy="53" rx="14" ry="12.5" fill="#0b3f94" fill-opacity="0.3"/>
+  <circle cx="94" cy="47" r="15" fill="url(#raptiye)"/>
+  <ellipse cx="89" cy="41" rx="4.5" ry="3.2" fill="#ffffff" fill-opacity="0.65" transform="rotate(-35 89 41)"/>
+</svg>
