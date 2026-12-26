@@ -43,6 +43,11 @@ simgesine tıkla ve X11 (Xorg) oturumunu seç.
 
 ## Kurulum
 
+**Kolay yol:** [Farika](https://github.com/FarukSavur/farika)'yı kur, Pano kartındaki *Kur* düğmesine
+tıkla. Güncellemeleri de o yapar, derleme gerekmez.
+
+### Kaynaktan derleme
+
 1. Derleme paketlerini kur:
 
    ```bash

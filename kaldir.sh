@@ -17,7 +17,7 @@ program="$HOME/.local/bin/pano"
 if [ -x "$program" ] && pgrep -u "$UID" -x pano >/dev/null; then
     timeout 10 "$program" --kapat || true
 fi
-python3 betik/kisayol.py kaldir
+python3 betik/kisayol.py kaldir 2>/dev/null || true
 rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/pano.desktop" "$program" \
     "$veri/applications/io.pano.Pano.desktop" \
     "$veri/icons/hicolor/scalable/apps/io.pano.Pano.svg"

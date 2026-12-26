@@ -44,6 +44,11 @@ choose the X11 (Xorg) session.
 
 ## Install
 
+**The easy way:** install [Farika](https://github.com/FarukSavur/farika), then click *Install*
+next to Pano. It also keeps Pano up to date. No compiling needed.
+
+### Build from source
+
 1. Install the build dependencies:
 
    ```bash
