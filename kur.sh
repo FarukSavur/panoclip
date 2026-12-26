@@ -3,11 +3,19 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 
+# İletileri sistem dilinde yazar: ileti "Türkçe" "English"
+ileti() {
+    case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in
+    tr | tr_* | tr:*) echo "$1" ;;
+    *) echo "$2" ;;
+    esac
+}
+
 program="$HOME/.local/bin/pano"
 veri="${XDG_DATA_HOME:-$HOME/.local/share}"
 otomatik="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/pano.desktop"
 
-echo "Derleniyor…"
+ileti "Derleniyor…" "Building…"
 cargo build --release --locked
 
 # Çalışan eski sürüm varsa kapanır.
@@ -25,11 +33,13 @@ cat >"$veri/applications/io.pano.Pano.desktop" <<MASAUSTU
 [Desktop Entry]
 Type=Application
 Name=Pano
-Comment=Kopyaladıklarını bul ve yeniden kopyala
+Comment=Find what you copied and copy it again
+Comment[tr]=Kopyaladıklarını bul ve yeniden kopyala
 Exec="$program"
 Icon=io.pano.Pano
 Categories=Utility;GTK;
-Keywords=pano;kopyala;yapıştır;clipboard;
+Keywords=clipboard;copy;paste;history;
+Keywords[tr]=pano;kopyala;yapıştır;geçmiş;
 StartupWMClass=pano
 MASAUSTU
 
@@ -38,7 +48,8 @@ cat >"$otomatik" <<MASAUSTU
 [Desktop Entry]
 Type=Application
 Name=Pano
-Comment=Pano geçmişi
+Comment=Clipboard history
+Comment[tr]=Pano geçmişi
 Exec="$program" --arka-plan
 Icon=io.pano.Pano
 NoDisplay=true
@@ -49,4 +60,4 @@ python3 betik/kisayol.py ekle "$program"
 
 setsid "$program" --arka-plan >/dev/null 2>&1 </dev/null &
 
-echo "Kuruldu. Super+V ile aç."
+ileti "Kuruldu. Super+V ile aç." "Installed. Press Super+V to open it."

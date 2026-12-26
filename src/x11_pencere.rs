@@ -27,7 +27,7 @@ pub fn imlece_tasi(pencere: u32) -> Sonuc<()> {
     let son = Instant::now() + BEKLEME;
     while b.get_window_attributes(pencere)?.reply()?.map_state != MapState::VIEWABLE {
         if Instant::now() > son {
-            return Err("pencere ekrana gelmedi".into());
+            return Err("window was not mapped".into());
         }
         std::thread::sleep(Duration::from_millis(3));
     }
@@ -44,7 +44,7 @@ pub fn imlece_tasi(pencere: u32) -> Sonuc<()> {
             boy: m.height.into(),
         })
         .find(|m| m.icerir(imlec))
-        .ok_or("imlecin bulunduğu ekran yok")?;
+        .ok_or("no monitor under the pointer")?;
 
     let durum = b.intern_atom(false, b"_NET_WM_STATE")?.reply()?.atom;
     let ustte = b.intern_atom(false, b"_NET_WM_STATE_ABOVE")?.reply()?.atom;

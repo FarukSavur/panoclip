@@ -1,4 +1,5 @@
 use crate::depo::{Depo, DepoHatasi};
+use crate::dil::metinler;
 use crate::durum::odak_kaybinda_kapanir;
 use crate::izleyici;
 use crate::pencere::Pencere;
@@ -25,7 +26,7 @@ pub fn komut_coz(argumanlar: &[String]) -> Result<Komut, String> {
         [] => Ok(Komut::AcKapat),
         ["--arka-plan"] => Ok(Komut::ArkaPlan),
         ["--kapat"] => Ok(Komut::Kapat),
-        _ => Err("Kullanım: pano [--arka-plan | --kapat]".to_string()),
+        _ => Err(metinler().kullanim.to_string()),
     }
 }
 
@@ -41,7 +42,7 @@ pub fn one_getir(pencere: &adw::ApplicationWindow) {
         let kimlik = yuzey.xid() as u32;
         gio::spawn_blocking(move || {
             if let Err(hata) = x11_pencere::imlece_tasi(kimlik) {
-                eprintln!("pano: pencere yerleştirilemedi: {hata}");
+                eprintln!("pano: {}: {hata}", metinler().yerlestirilemedi);
             }
         });
     }

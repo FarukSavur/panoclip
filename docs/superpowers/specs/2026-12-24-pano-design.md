@@ -102,7 +102,7 @@ Kayıt duraklatılmışken pencereden eski bir öğe yine kopyalanabilir. Bu, li
 └──────────────────────────────────┘
 ```
 
-- [Ö] Yaklaşık 480x640, sistemin açık/koyu temasına uyar, arayüz Türkçedir.
+- [Ö] Yaklaşık 480x640, sistemin açık/koyu temasına uyar, arayüz sistem dilini izler: Türkçe sistemde Türkçe, diğerlerinde İngilizce.
 - [Ö] Açılınca arama kutusu odaktadır, süzgeç "Tümü"dür, arama boştur, ilk öğe seçilidir.
 - [Ö] Her iki bölüm de en yeniden eskiye sıralanır. Boş bölüm gizlenir.
 - [Ö] Arama metin ve bağlantı içeriğinde, büyük/küçük harf ayırmadan çalışır. `I/ı` ve `İ/i` Türkçe kurala göre eşleşir. Arama doluyken görüntüler listelenmez.

@@ -10,7 +10,7 @@ Everything you copy, one shortcut away. Built with Rust, GTK4 and libadwaita.
 
 English | [Türkçe](README.tr.md)
 
-<img src="docs/images/screenshot.png" width="480" alt="The Panoclip window: pinned items on top, then the history with links, text and image thumbnails">
+<img src="docs/images/screenshot-en.png" width="480" alt="The Panoclip window: pinned items on top, then the history with links, text and image thumbnails">
 
 </div>
 
@@ -24,9 +24,8 @@ English | [Türkçe](README.tr.md)
 - Stays on your computer: no network access, no account, no telemetry.
 
 The app calls itself **Pano** on your desktop, which is Turkish for "clipboard".
-
-> [!NOTE]
-> The interface is currently **in Turkish only**.
+The interface follows your system language: **Turkish** on Turkish systems,
+**English** everywhere else.
 
 ## Requirements
 
@@ -103,20 +102,6 @@ The window also closes when you switch to another one. If your GNOME focus mode
 follows the mouse (`sloppy` or `mouse`), it opens under the pointer and stays on
 top until you close it.
 
-<details>
-<summary>What the buttons say</summary>
-
-| Turkish | English |
-|---|---|
-| Ara | Search |
-| Duraklat / Sürdür | Pause / Resume |
-| Tümü, Bağlantı, Görüntü, Metin | All, Links, Images, Text |
-| Sabitlenenler / Geçmiş | Pinned / History |
-| Sabitle / Sil | Pin / Delete |
-| Geri al | Undo |
-
-</details>
-
 ### Limits
 
 - Keeps the 200 most recent items. Pinned items do not count.
@@ -143,6 +128,9 @@ python3 -m unittest discover -s betik
 
 Some tests need a running X11 session. Set `PANO_VERI_KLASORU` to use a separate
 data folder while experimenting. The code and design documents are in Turkish.
+
+Interface texts live in `src/dil.rs`. To add a language, fill in one more
+`Metinler` table there and add its code to `dil_sec`.
 
 Bug reports and pull requests are welcome in the
 [issue tracker](https://github.com/FarukSavur/panoclip/issues).

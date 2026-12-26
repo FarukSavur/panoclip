@@ -1,4 +1,5 @@
 pub mod depo;
+pub mod dil;
 pub mod durum;
 pub mod icerik;
 pub mod izleyici;

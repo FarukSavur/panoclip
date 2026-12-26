@@ -1,5 +1,6 @@
 //! Pano geçmişinin kalıcı deposu: SQLite ve görüntü dosyaları.
 
+use crate::dil::metinler;
 use crate::icerik::{self, AZAMI_GORUNTU, Tur};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use std::fmt;
@@ -31,8 +32,8 @@ pub enum DepoHatasi {
 impl fmt::Display for DepoHatasi {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            DepoHatasi::Sqlite(h) => write!(f, "Veritabanı hatası: {h}"),
-            DepoHatasi::Dosya(h) => write!(f, "Dosya hatası: {h}"),
+            DepoHatasi::Sqlite(h) => write!(f, "{}: {h}", metinler().veritabani_hatasi),
+            DepoHatasi::Dosya(h) => write!(f, "{}: {h}", metinler().dosya_hatasi),
         }
     }
 }

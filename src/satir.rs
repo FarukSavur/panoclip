@@ -1,6 +1,7 @@
 //! Listedeki tek öğe satırı.
 
 use crate::depo::Oge;
+use crate::dil::metinler;
 use crate::icerik::Tur;
 use gtk::prelude::*;
 use gtk::{gdk, pango};
@@ -9,10 +10,11 @@ use gtk::{gdk, pango};
 pub const SABIT_SINIFI: &str = "sabit-oge";
 
 pub fn yeni(oge: &Oge, simdi: i64) -> gtk::ListBoxRow {
+    let m = metinler();
     let kayip = oge.goruntu.as_ref().is_some_and(|yol| !yol.exists());
     let ozet = match oge.tur {
-        Tur::Goruntu if kayip => "Görüntü bulunamadı",
-        Tur::Goruntu => "Görüntü",
+        Tur::Goruntu if kayip => m.goruntu_yok,
+        Tur::Goruntu => m.goruntu,
         _ => &oge.onizleme,
     };
 
@@ -22,7 +24,7 @@ pub fn yeni(oge: &Oge, simdi: i64) -> gtk::ListBoxRow {
         .ellipsize(pango::EllipsizeMode::End)
         .build();
     let sure = gtk::Label::builder()
-        .label(gecen_sure(simdi, oge.zaman))
+        .label(m.gecen_sure(simdi, oge.zaman))
         .xalign(0.0)
         .css_classes(["caption", "dim-label"])
         .build();
@@ -64,9 +66,9 @@ pub fn yeni(oge: &Oge, simdi: i64) -> gtk::ListBoxRow {
     ic.append(&simge);
     ic.append(&orta);
     let sabitle_ipucu = if oge.sabit {
-        "Sabitlemeyi kaldır"
+        m.sabitlemeyi_kaldir
     } else {
-        "Sabitle"
+        m.sabitle
     };
     ic.append(&dugme(
         "view-pin-symbolic",
@@ -74,7 +76,7 @@ pub fn yeni(oge: &Oge, simdi: i64) -> gtk::ListBoxRow {
         "win.sabitle",
         oge.id,
     ));
-    ic.append(&dugme("user-trash-symbolic", "Sil", "win.sil", oge.id));
+    ic.append(&dugme("user-trash-symbolic", m.sil, "win.sil", oge.id));
 
     let satir = gtk::ListBoxRow::builder().child(&ic).build();
     satir.update_property(&[gtk::accessible::Property::Label(ozet)]);
@@ -101,29 +103,4 @@ fn dugme(simge: &str, ipucu: &'static str, eylem: &str, id: i64) -> gtk::Button 
         true
     });
     dugme
-}
-
-pub fn gecen_sure(simdi: i64, zaman: i64) -> String {
-    let dakika = (simdi - zaman) / 60_000;
-    match dakika {
-        ..1 => "az önce".to_string(),
-        1..60 => format!("{dakika} dk önce"),
-        60..1440 => format!("{} sa önce", dakika / 60),
-        _ => format!("{} gün önce", dakika / 1440),
-    }
-}
-
-#[cfg(test)]
-mod testler {
-    use super::*;
-
-    #[test]
-    fn gecen_sureler() {
-        let dk = 60_000;
-        assert_eq!(gecen_sure(30_000, 0), "az önce");
-        assert_eq!(gecen_sure(2 * dk, 0), "2 dk önce");
-        assert_eq!(gecen_sure(180 * dk, 0), "3 sa önce");
-        assert_eq!(gecen_sure(2 * 1440 * dk, 0), "2 gün önce");
-        assert_eq!(gecen_sure(0, 5_000), "az önce"); // saat geri alınmış
-    }
 }

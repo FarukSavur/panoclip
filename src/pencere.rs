@@ -1,6 +1,7 @@
 //! Pano penceresi: liste, arama, süzgeç ve öğe işlemleri.
 
 use crate::depo::{Depo, DepoHatasi, Oge};
+use crate::dil::metinler;
 use crate::durum::{BekleyenSilmeler, acilmali, odak_kaybinda_kapanir};
 use crate::icerik::Tur;
 use crate::izleyici::simdi_ms;
@@ -17,13 +18,12 @@ use std::time::Instant;
 /// açılır, kaydırdıkça aynı sayıda uzar.
 const SATIR_PARCASI: usize = 30;
 const GERI_AL_SANIYE: u32 = 5;
-const DURAKLADI: &str = "Kayıt duraklatıldı. Kopyaladıkların kaydedilmiyor.";
-const WAYLAND: &str = "Bu oturumda (Wayland) kopyalananlar kaydedilemiyor. X11 oturumunu kullan.";
-const SUZGECLER: [(&str, Option<Tur>); 4] = [
-    ("Tümü", None),
-    ("Bağlantı", Some(Tur::Baglanti)),
-    ("Görüntü", Some(Tur::Goruntu)),
-    ("Metin", Some(Tur::Metin)),
+/// Düğme adları `Metinler::suzgecler` içinde aynı sıradadır.
+const SUZGECLER: [Option<Tur>; 4] = [
+    None,
+    Some(Tur::Baglanti),
+    Some(Tur::Goruntu),
+    Some(Tur::Metin),
 ];
 
 pub struct Pencere {
@@ -51,7 +51,7 @@ pub struct Pencere {
 impl Pencere {
     pub fn yeni(app: &adw::Application, depo: Result<Rc<Depo>, DepoHatasi>) -> Rc<Pencere> {
         let arama = gtk::SearchEntry::builder()
-            .placeholder_text("Ara…")
+            .placeholder_text(metinler().ara)
             .hexpand(true)
             .build();
         let duraklat = gtk::Button::new();
@@ -70,7 +70,7 @@ impl Pencere {
             .margin_bottom(6)
             .build();
         let mut suzgecler: Vec<gtk::ToggleButton> = Vec::new();
-        for (ad, _) in SUZGECLER {
+        for ad in metinler().suzgecler {
             let d = gtk::ToggleButton::builder().label(ad).hexpand(true).build();
             d.set_group(suzgecler.first());
             suzgec_kutusu.append(&d);
@@ -118,7 +118,7 @@ impl Pencere {
         };
         if let Some(hata) = hata {
             bos.set_icon_name(Some("dialog-error-symbolic"));
-            bos.set_title("Pano geçmişi açılamadı");
+            bos.set_title(metinler().gecmis_acilamadi);
             bos.set_description(Some(&glib::markup_escape_text(&hata.to_string())));
             yigin.set_visible_child_name("bos");
             for parca in [arama.upcast_ref::<gtk::Widget>(), duraklat.upcast_ref()] {
@@ -205,7 +205,7 @@ impl Pencere {
             self,
             move |_, satir| p.kopyala(satir.index())
         ));
-        for (dugme, (_, tur)) in self.suzgecler.iter().zip(SUZGECLER) {
+        for (dugme, tur) in self.suzgecler.iter().zip(SUZGECLER) {
             // Odak düğmede kalırsa Enter kopyalamaz, yazmak aramaz.
             dugme.connect_clicked(clone!(
                 #[weak(rename_to = p)]
@@ -311,8 +311,8 @@ impl Pencere {
         self.bekleyen.borrow_mut().ekle(id);
         self.yenile(true);
         let bildirim = adw::Toast::builder()
-            .title("Öğe silindi")
-            .button_label("Geri al")
+            .title(metinler().silindi)
+            .button_label(metinler().geri_al)
             .timeout(GERI_AL_SANIYE)
             .priority(adw::ToastPriority::High)
             .build();
@@ -351,13 +351,13 @@ impl Pencere {
         let pano = self.pencere.clipboard();
         if let Some(yol) = &oge.goruntu {
             let Ok(veri) = std::fs::read(yol) else {
-                self.bildir("Görüntü bulunamadı");
+                self.bildir(metinler().goruntu_yok);
                 return;
             };
             let icerik =
                 gdk::ContentProvider::for_bytes("image/png", &glib::Bytes::from_owned(veri));
             if pano.set_content(Some(&icerik)).is_err() {
-                self.bildir("Kopyalanamadı");
+                self.bildir(metinler().kopyalanamadi);
                 return;
             }
         } else {
@@ -403,9 +403,9 @@ impl Pencere {
         self.satir_sayisi.set(0);
         self.bos
             .set_title(if arama.trim().is_empty() && self.suzgec.get().is_none() {
-                "Henüz bir şey kopyalamadın"
+                metinler().bos_gecmis
             } else {
-                "Sonuç bulunamadı"
+                metinler().sonuc_yok
             });
         let sayfa = if yeni.is_empty() { "bos" } else { "liste" };
         self.yigin.set_visible_child_name(sayfa);
@@ -453,20 +453,25 @@ impl Pencere {
         let Some(durdu) = self.depoyla(|depo| depo.duraklatildi()) else {
             return;
         };
-        let (simge, ipucu) = if durdu {
-            ("media-playback-start-symbolic", "Kaydı sürdür")
+        let m = metinler();
+        let (simge, ad, ipucu) = if durdu {
+            ("media-playback-start-symbolic", m.surdur, m.surdur_ipucu)
         } else {
-            ("media-playback-pause-symbolic", "Kaydı duraklat")
+            (
+                "media-playback-pause-symbolic",
+                m.duraklat,
+                m.duraklat_ipucu,
+            )
         };
         let icerik = adw::ButtonContent::builder()
             .icon_name(simge)
-            .label(if durdu { "Sürdür" } else { "Duraklat" })
+            .label(ad)
             .build();
         self.duraklat.set_child(Some(&icerik));
         self.duraklat.set_tooltip_text(Some(ipucu));
         let wayland = wayland_mi();
         self.afis
-            .set_title(if wayland { WAYLAND } else { DURAKLADI });
+            .set_title(if wayland { m.wayland } else { m.duraklatildi });
         self.afis.set_revealed(wayland || durdu);
     }
 
@@ -476,7 +481,7 @@ impl Pencere {
             Ok(sonuc) => Some(sonuc),
             Err(hata) => {
                 eprintln!("pano: {hata}");
-                self.bildir("Pano geçmişine erişilemedi");
+                self.bildir(metinler().gecmise_erisilemedi);
                 None
             }
         }
@@ -494,7 +499,11 @@ fn bolum_basligi(satir: &gtk::ListBoxRow, onceki: Option<&gtk::ListBoxRow>) {
         return;
     }
     let baslik = gtk::Label::builder()
-        .label(if sabit { "Sabitlenenler" } else { "Geçmiş" })
+        .label(if sabit {
+            metinler().sabitlenenler
+        } else {
+            metinler().gecmis
+        })
         .xalign(0.0)
         .margin_start(10)
         .margin_top(10)

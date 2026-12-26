@@ -3,6 +3,14 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 
+# İletileri sistem dilinde yazar: ileti "Türkçe" "English"
+ileti() {
+    case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in
+    tr | tr_* | tr:*) echo "$1" ;;
+    *) echo "$2" ;;
+    esac
+}
+
 veri="${XDG_DATA_HOME:-$HOME/.local/share}"
 program="$HOME/.local/bin/pano"
 
@@ -14,4 +22,5 @@ rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/pano.desktop" "$program" \
     "$veri/applications/io.pano.Pano.desktop" \
     "$veri/icons/hicolor/scalable/apps/io.pano.Pano.svg"
 
-echo "Kaldırıldı. Geçmişin duruyor: $veri/pano"
+ileti "Kaldırıldı. Geçmişin duruyor: $veri/pano" \
+    "Removed. Your history is kept in $veri/pano"

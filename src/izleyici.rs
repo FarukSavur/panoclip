@@ -1,6 +1,7 @@
 //! Sistem panosunu izler ve yeni içeriği depoya yazar.
 
 use crate::depo::Depo;
+use crate::dil::metinler;
 use crate::icerik::{self, AZAMI_GORUNTU, Okuma};
 use crate::x11_hedef::{self, Kaynak, Sonuc};
 use gtk::gdk_pixbuf::{InterpType, Pixbuf, PixbufLoader};
@@ -95,7 +96,7 @@ pub fn baslat(pano: &gdk::Clipboard, depo: Rc<Depo>, eklendi: impl Fn(i64) + 'st
                 Ok(Some(id)) => eklendi(id),
                 Ok(None) => {}
                 // Pano içeriği asla yazılmaz, yalnızca hatanın kendisi.
-                Err(hata) => eprintln!("pano: içerik kaydedilemedi: {hata}"),
+                Err(hata) => eprintln!("pano: {}: {hata}", metinler().kaydedilemedi),
             }
         });
     });
@@ -159,7 +160,7 @@ async fn isle(
 async fn kaynak_sor() -> Sonuc<Kaynak> {
     gio::spawn_blocking(|| x11_hedef::kaynak("CLIPBOARD"))
         .await
-        .map_err(|_| "pano kaynağı sorgusu çöktü")?
+        .map_err(|_| "clipboard owner query crashed")?
 }
 
 /// İçerik, ilk sorgu ile okuma arasında gizli bir içerikle değişmiş olabilir.

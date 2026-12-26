@@ -23,7 +23,8 @@ Kopyaladığın her şey tek kısayol uzağında. Rust, GTK4 ve libadwaita ile y
 - Kaydı istediğin an **duraklatırsın**. Sildiğin öğeyi birkaç saniye içinde geri alabilirsin.
 - Her şey bilgisayarında kalır: ağ bağlantısı, hesap ve telemetri yok.
 
-Uygulama masaüstünde **Pano** adıyla görünür.
+Uygulama masaüstünde **Pano** adıyla görünür. Arayüz sistem dilini izler: Türkçe
+sistemlerde **Türkçe**, diğerlerinde **İngilizce**.
 
 ## Gerekenler
 
@@ -125,6 +126,9 @@ python3 -m unittest discover -s betik
 
 Bazı testler çalışan bir X11 oturumu ister. Denemelerde ayrı bir veri klasörü
 kullanmak için `PANO_VERI_KLASORU` değişkenini ayarla.
+
+Arayüz metinleri `src/dil.rs` içindedir. Yeni dil için oraya bir `Metinler` tablosu
+daha ekle, dil kodunu da `dil_sec` içine yaz.
 
 Hata bildirimleri ve katkılar için
 [issue sayfasını](https://github.com/FarukSavur/panoclip/issues) kullanabilirsin.

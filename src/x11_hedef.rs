@@ -53,7 +53,7 @@ pub fn kaynak(secim: &str) -> Sonuc<Kaynak> {
             }
             Some(Event::SelectionNotify(_)) => break,
             Some(_) => {}
-            None if Instant::now() > son => return Err("pano sahibi yanıt vermedi".into()),
+            None if Instant::now() > son => return Err("clipboard owner did not respond".into()),
             None => std::thread::sleep(Duration::from_millis(2)),
         }
     }
