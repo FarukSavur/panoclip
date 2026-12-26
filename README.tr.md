@@ -94,7 +94,8 @@ Uygulamayı kaldırır ve `Super+V`'yi bildirim listesine geri verir. Geçmişin
 | `Super+V` | Aç / kapat |
 | Yazmak | Ara |
 | `↑` `↓` | Gezin |
-| `Enter` veya tıklama | Kopyala ve kapat |
+| Tıklama | Kopyala, pencere açık kalır |
+| `Enter` | Kopyala ve kapat |
 | `Esc` | Kapat |
 
 Başka bir pencereye geçince de kapanır. GNOME'da odak fareyi izliyorsa (`sloppy`

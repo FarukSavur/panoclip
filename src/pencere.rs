@@ -12,12 +12,13 @@ use gtk::glib::clone;
 use gtk::{gdk, gio, glib};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 /// Satır kurmak pahalıdır (200 satır yaklaşık 0,4 sn). Liste bu kadar satırla
 /// açılır, kaydırdıkça aynı sayıda uzar.
 const SATIR_PARCASI: usize = 30;
 const GERI_AL_SANIYE: u32 = 5;
+const KOPYALANDI_SURESI: Duration = Duration::from_millis(1500);
 /// Düğme adları `Metinler::suzgecler` içinde aynı sıradadır.
 const SUZGECLER: [Option<Tur>; 4] = [
     None,
@@ -37,6 +38,9 @@ pub struct Pencere {
     kaydirma: gtk::ScrolledWindow,
     liste: gtk::ListBox,
     bildirimler: adw::ToastOverlay,
+    /// Tıklanan satırın üstünde çıkan "Kopyalandı" ipucu.
+    kopyalandi: gtk::Popover,
+    kopyalandi_sayaci: RefCell<Option<glib::SourceId>>,
     /// Depo açılamadıysa `None`.
     depo: Option<Rc<Depo>>,
     /// Listedeki satırlarla aynı sırada. Sondakilerin satırı henüz kurulmamış olabilir.
@@ -96,6 +100,15 @@ impl Pencere {
         yigin.add_named(&bos, Some("bos"));
         let bildirimler = adw::ToastOverlay::new();
         bildirimler.set_child(Some(&yigin));
+        // Satıra değil yığına bağlıdır: liste yenilenince satırlar yok olur.
+        let kopyalandi = gtk::Popover::builder()
+            .child(&gtk::Label::new(Some(metinler().kopyalandi)))
+            .autohide(false)
+            .can_focus(false)
+            .can_target(false)
+            .position(gtk::PositionType::Top)
+            .build();
+        kopyalandi.set_parent(&yigin);
 
         let govde = adw::ToolbarView::new();
         govde.add_top_bar(&baslik);
@@ -138,6 +151,8 @@ impl Pencere {
             kaydirma,
             liste,
             bildirimler,
+            kopyalandi,
+            kopyalandi_sayaci: RefCell::default(),
             depo,
             ogeler: RefCell::default(),
             satir_sayisi: Cell::new(0),
@@ -195,15 +210,23 @@ impl Pencere {
             #[weak(rename_to = p)]
             self,
             move |_| {
-                if let Some(satir) = p.liste.selected_row() {
-                    p.kopyala(satir.index());
+                if let Some(satir) = p.liste.selected_row()
+                    && p.kopyala(satir.index())
+                {
+                    p.pencere.set_visible(false);
                 }
             }
         ));
         self.liste.connect_row_activated(clone!(
             #[weak(rename_to = p)]
             self,
-            move |_, satir| p.kopyala(satir.index())
+            move |_, satir| {
+                if p.kopyala(satir.index()) {
+                    p.kopyalandi_goster(satir);
+                }
+                // Odak satırda kalırsa yazmak aramaz.
+                p.arama.grab_focus();
+            }
         ));
         for (dugme, tur) in self.suzgecler.iter().zip(SUZGECLER) {
             // Odak düğmede kalırsa Enter kopyalamaz, yazmak aramaz.
@@ -239,6 +262,7 @@ impl Pencere {
             #[weak(rename_to = p)]
             self,
             move |ayar| {
+                p.kopyalandi_gizle();
                 if ayar.value() + 2.0 * ayar.page_size() >= ayar.upper() {
                     p.satirlari_uzat(p.satir_sayisi.get() + SATIR_PARCASI);
                 }
@@ -280,7 +304,10 @@ impl Pencere {
         self.pencere.connect_hide(clone!(
             #[weak(rename_to = p)]
             self,
-            move |_| p.silmeleri_bitir()
+            move |_| {
+                p.kopyalandi_gizle();
+                p.silmeleri_bitir();
+            }
         ));
 
         self.eylem_ekle("sabitle", |p, id| {
@@ -344,25 +371,26 @@ impl Pencere {
         self.depoyla(|depo| depo.sil(id));
     }
 
-    fn kopyala(&self, sira: i32) {
+    /// Öğeyi panoya koyar. Olmazsa bildirir ve `false` döndürür.
+    fn kopyala(&self, sira: i32) -> bool {
         let Some(oge) = self.ogeler.borrow().get(sira as usize).cloned() else {
-            return;
+            return false;
         };
         let pano = self.pencere.clipboard();
         if let Some(yol) = &oge.goruntu {
             let Ok(veri) = std::fs::read(yol) else {
                 self.bildir(metinler().goruntu_yok);
-                return;
+                return false;
             };
             let icerik =
                 gdk::ContentProvider::for_bytes("image/png", &glib::Bytes::from_owned(veri));
             if pano.set_content(Some(&icerik)).is_err() {
                 self.bildir(metinler().kopyalanamadi);
-                return;
+                return false;
             }
         } else {
             let Some(Some(metin)) = self.depoyla(|depo| depo.tam_metin(oge.id)) else {
-                return;
+                return false;
             };
             pano.set_text(&metin);
         }
@@ -372,7 +400,41 @@ impl Pencere {
             }
             depo.basa_al(oge.id, simdi_ms())
         });
-        self.pencere.set_visible(false);
+        true
+    }
+
+    /// Satırın yerini gösterir. Liste yenilenmez, yoksa satır imlecin altından kayar.
+    fn kopyalandi_goster(self: &Rc<Self>, satir: &gtk::ListBoxRow) {
+        self.kopyalandi_gizle();
+        let Some(yer) = satir.compute_bounds(&self.yigin) else {
+            return;
+        };
+        self.kopyalandi.set_pointing_to(Some(&gdk::Rectangle::new(
+            yer.x() as i32,
+            yer.y() as i32,
+            yer.width() as i32,
+            yer.height() as i32,
+        )));
+        self.kopyalandi.popup();
+        let sayac = glib::timeout_add_local_once(
+            KOPYALANDI_SURESI,
+            clone!(
+                #[weak(rename_to = p)]
+                self,
+                move || {
+                    p.kopyalandi_sayaci.take();
+                    p.kopyalandi.popdown();
+                }
+            ),
+        );
+        self.kopyalandi_sayaci.replace(Some(sayac));
+    }
+
+    fn kopyalandi_gizle(&self) {
+        if let Some(sayac) = self.kopyalandi_sayaci.take() {
+            sayac.remove();
+        }
+        self.kopyalandi.popdown();
     }
 
     /// Listeyi depodan yeniden kurar. `koru`: seçili öğe seçili kalır.

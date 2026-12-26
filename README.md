@@ -95,7 +95,8 @@ history is kept in `~/.local/share/pano`. Delete that folder to erase it.
 | `Super+V` | Open or close |
 | Type | Search |
 | `↑` `↓` | Move the selection |
-| `Enter` or click | Copy the item and close |
+| Click | Copy the item and keep the window open |
+| `Enter` | Copy the item and close |
 | `Esc` | Close |
 
 The window also closes when you switch to another one. If your GNOME focus mode
