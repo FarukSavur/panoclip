@@ -1,60 +1,152 @@
-# Pano
+<div align="center">
 
-Zorin OS için pano geçmişi. Kopyaladığın metinleri, bağlantıları ve ekran
-görüntülerini saklar. `Super+V` ile açılır, seçtiğin öğeyi yeniden kopyalar.
+<img src="simge/io.pano.Pano.svg" width="112" alt="Panoclip icon">
 
-## Kurulum
+# panoclip
 
-Gerekenler: Rust ve `sudo apt install libgtk-4-dev libadwaita-1-dev`.
+**Fast clipboard history for Zorin OS and GNOME on X11.**
+
+Everything you copy, one shortcut away. Built with Rust, GTK4 and libadwaita.
+
+English | [Türkçe](README.tr.md)
+
+<img src="docs/images/screenshot.png" width="480" alt="The Panoclip window: pinned items on top, then the history with links, text and image thumbnails">
+
+</div>
+
+## Features
+
+- Saves the **text, links and images** you copy, including GNOME screenshots.
+- Opens with `Super+V`. Pick an item to copy it again.
+- **Search** as you type, or filter by links, images or text.
+- **Pin** the items you want to keep. Pinned items are never removed automatically.
+- **Pause** recording whenever you want. Deleted items can be restored for a few seconds.
+- Stays on your computer: no network access, no account, no telemetry.
+
+The app calls itself **Pano** on your desktop, which is Turkish for "clipboard".
+
+> [!NOTE]
+> The interface is currently **in Turkish only**.
+
+## Requirements
+
+| | |
+|---|---|
+| Desktop | GNOME on an **X11** session |
+| Libraries | GTK 4.14 or newer, libadwaita 1.5 or newer |
+| Build tools | Rust 1.92 or newer, a C compiler, Python 3 |
+
+Developed and tested on Zorin OS 18.2 (GNOME 46). Other GNOME distributions that
+meet these requirements, such as Ubuntu 24.04, should work but are untested.
+
+**Wayland is not supported.** GNOME 46 does not let background apps watch the
+clipboard there. To switch, log out, click the gear icon on the login screen and
+choose the X11 (Xorg) session.
+
+## Install
+
+1. Install the build dependencies:
+
+   ```bash
+   sudo apt install git build-essential pkg-config libgtk-4-dev libadwaita-1-dev
+   ```
+
+2. Install Rust from [rustup.rs](https://rustup.rs) if you do not have it.
+
+3. Build and install Panoclip. Do not use `sudo` here, it installs for your user only:
+
+   ```bash
+   git clone https://github.com/FarukSavur/panoclip.git
+   cd panoclip
+   ./kur.sh
+   ```
+
+The first build takes a few minutes. After that, press `Super+V`.
+
+<details>
+<summary>What the installer changes</summary>
+
+- Installs the program to `~/.local/bin/pano`.
+- Adds an application menu entry, an icon and an autostart entry for your user.
+- Assigns `Super+V` to the app. GNOME uses this shortcut for the notification
+  list by default, which stays available on `Super+M`.
+
+</details>
+
+### Update
 
 ```bash
+git pull
 ./kur.sh
 ```
 
-Oturum açılışında kendiliğinden başlar, uygulama menüsünde de görünür. `Super+V` bildirim panelinden alınır,
-bildirim paneli `Super+M` ile açılmaya devam eder.
-
-## Kullanım
-
-| Tuş | İş |
-|---|---|
-| `Super+V` | Aç / kapat |
-| Yazmak | Ara |
-| `↑` `↓` | Gezin |
-| `Enter` veya tıklama | Kopyala ve kapat |
-| `Esc` | Kapat |
-
-Başka bir pencereye geçince de kapanır. GNOME'da odak fareyi izliyorsa
-(`focus-mode` `sloppy` veya `mouse`) imlecin altında açılır ve sen kapatana
-kadar üstte kalır.
-
-- Sabitlenmemiş en yeni 200 öğe tutulur. Sabitlenenler kendiliğinden silinmez.
-- "Duraklat", sen sürdürene kadar kaydı durdurur.
-- 1 MB'tan büyük metin ve 50 MB'tan büyük görüntü kaydedilmez.
-- Yalnızca X11 oturumunda çalışır.
-
-## Gizlilik
-
-Geçmiş yalnızca bu bilgisayarda, `~/.local/share/pano` içinde durur. Uygulama
-ağa bağlanmaz.
-
-**Geçmiş şifrelenmez.** Kopyaladığın şifreler de kaydedilebilir. Yalnızca parola
-yöneticisinin gizli diye işaretlediği içerik atlanır. Dosyaları senin kullanıcı
-hesabın dışındaki hesaplar okuyamaz.
-
-## Kaldırma
+### Uninstall
 
 ```bash
 ./kaldir.sh
 ```
 
-Geçmiş silinmez. Onu da silmek için `~/.local/share/pano` klasörünü sil.
+This removes the app and gives `Super+V` back to the notification list. Your
+history is kept in `~/.local/share/pano`. Delete that folder to erase it.
 
-## Geliştirme
+## Usage
+
+| Key | Action |
+|---|---|
+| `Super+V` | Open or close |
+| Type | Search |
+| `↑` `↓` | Move the selection |
+| `Enter` or click | Copy the item and close |
+| `Esc` | Close |
+
+The window also closes when you switch to another one. If your GNOME focus mode
+follows the mouse (`sloppy` or `mouse`), it opens under the pointer and stays on
+top until you close it.
+
+<details>
+<summary>What the buttons say</summary>
+
+| Turkish | English |
+|---|---|
+| Ara | Search |
+| Duraklat / Sürdür | Pause / Resume |
+| Tümü, Bağlantı, Görüntü, Metin | All, Links, Images, Text |
+| Sabitlenenler / Geçmiş | Pinned / History |
+| Sabitle / Sil | Pin / Delete |
+| Geri al | Undo |
+
+</details>
+
+### Limits
+
+- Keeps the 200 most recent items. Pinned items do not count.
+- Skips text over 1 MB and images over 50 MB.
+- Text is stored without formatting.
+
+## Privacy
+
+> [!WARNING]
+> **The history is not encrypted.** Passwords you copy can end up in it.
+
+- Content that a password manager marks as secret (`x-kde-passwordManagerHint`)
+  is skipped. Not every password manager sets this mark. Pause recording or
+  delete the item when in doubt.
+- The files in `~/.local/share/pano` are readable only by your user account.
+- Nothing is recorded while paused.
+
+## Development
 
 ```bash
 cargo test
 python3 -m unittest discover -s betik
 ```
 
-`PANO_VERI_KLASORU` değişkeni, denemelerde başka bir veri klasörü kullandırır.
+Some tests need a running X11 session. Set `PANO_VERI_KLASORU` to use a separate
+data folder while experimenting. The code and design documents are in Turkish.
+
+Bug reports and pull requests are welcome in the
+[issue tracker](https://github.com/FarukSavur/panoclip/issues).
+
+## License
+
+[MIT](LICENSE)
